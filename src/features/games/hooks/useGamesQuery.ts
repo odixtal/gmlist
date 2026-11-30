@@ -1,10 +1,16 @@
-import { useQuery } from '@tanstack/react-query';
-import { fetchGames } from '../api/games';
-import type { Game } from '../types';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import { fetchCatalogGame, fetchGames } from '../api/games';
 
-export function useGamesQuery(searchQuery: string) {
-  return useQuery<Game[], Error>({
-    queryKey: ['games', searchQuery],
-    queryFn: () => fetchGames(searchQuery),
+export function catalogGameOptions(id: number) {
+  return queryOptions({
+    queryKey: ['catalog', 'game', id],
+    queryFn: ({ signal }) => fetchCatalogGame(id, signal),
+  });
+}
+
+export function useGamesQuery(search: string) {
+  return useQuery({
+    queryKey: ['catalog', 'search', search],
+    queryFn: ({ signal }) => fetchGames(search, signal),
   });
 }

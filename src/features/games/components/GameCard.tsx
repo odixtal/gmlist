@@ -1,41 +1,26 @@
-import { useGameStore } from "@/shared/store/useGameStore";
-import { useFavoriteMutation } from "../hooks/useFavoriteMutation";
-import type { Game } from "../types";
+import type { Game, GamePreview } from '../types';
+import type { ReactNode } from 'react';
 
-interface GameCardProps {
-    game: Game;
+function GameCover({ name, background_image }: GamePreview) {
+  return (
+    <div className="game-cover">
+      {background_image && <img src={background_image} alt={name} loading="lazy" decoding="async" />}
+    </div>
+  );
 }
 
-export function GameCard({ game }: GameCardProps) {
-    const { inFavorite, favorites } = useGameStore();
-    const isFavorite = favorites.some((g) => g.id === game.id);
-    const { mutate, isPending, isError } = useFavoriteMutation();
-
-    const handleToggle = () => {
-        inFavorite(game);
-        if (!isFavorite) {
-            mutate(game.id);
-        }
-    };
-
-    return (
-        <div className="game-card">
-            <img src={game.background_image || ''} alt={game.name} className="game-image" />
-            <div className="game-info">
-                <h3 className="game-title">{game.name}</h3>
-                <p className="game-rating">Рейтинг: {game.rating}</p>
-                <p className="game-date">Дата выхода: {game.released}</p>
-
-                <button
-                    className={`pixel-btn ${isFavorite ? 'active' : ''}`}
-                    onClick={handleToggle}
-                    disabled={isPending}
-                >
-                    {isPending ? 'Сохранение' : (isFavorite ? 'Удалить' : 'В избранное')}
-                </button>
-
-                {isError && <p style={{ color: 'red', fontSize: '8px' }}>Ошибка сервера</p>}
-            </div>
+export function GameCard({ game, action }: { game: Game; action?: ReactNode }) {
+  return (
+    <article className="game-card">
+      <GameCover name={game.name} background_image={game.background_image} />
+      <div className="game-info">
+        <h2>{game.name}</h2>
+        <div className="game-meta">
+          <span>Рейтинг {game.rating}</span>
+          <span>{game.released ?? 'Дата не объявлена'}</span>
         </div>
-    );
+        {action}
+      </div>
+    </article>
+  );
 }

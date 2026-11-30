@@ -1,25 +1,26 @@
 import type { ReactNode } from 'react';
 import type { AsyncState } from '../types/asyncState';
 import { Button } from './Button';
+import { Spinner } from './Spinner';
 
 interface AsyncBoundaryProps<T> {
     state: AsyncState<T>;
     renderSuccess: (data: T) => ReactNode;
     onRetry?: () => void;
+    isBusy?: boolean;
 }
 
-export function AsyncBoundary<T>({ state, renderSuccess, onRetry }: AsyncBoundaryProps<T>) {
+export function AsyncBoundary<T>({ state, renderSuccess, onRetry, isBusy }: AsyncBoundaryProps<T>) {
     switch (state.status) {
         case 'idle':
             return <p>Ожидание...</p>;
         case 'loading':
-
-            return <p style={{ textAlign: 'center', marginTop: '40px' }}>Загрузка...</p>;
+            return <Spinner />;
         case 'error':
             return (
                 <div className="error-container">
-                    <p>Ошибка при загрузке: {state.error}</p>
-                    {onRetry && <Button onClick={onRetry}>Повторить</Button>}
+                    <p role="alert">Ошибка при загрузке: {state.error}</p>
+                    {onRetry && <Button type="button" onClick={onRetry} disabled={isBusy}>Повторить</Button>}
                 </div>
             );
         case 'success':

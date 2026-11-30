@@ -31,6 +31,9 @@
         }
     },
     "include": [
-        "src"
+        "src",
+        "e2e",
+        "playwright.config.ts",
+        "vite.config.ts"
     ]
 }

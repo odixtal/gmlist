@@ -1,42 +1,44 @@
 import { apiClient } from './client';
-import { isGameArray } from './validators';
-import type { Game } from '../types';
+import { isGame, isGameArray, isRecord } from './validators';
+import type { CreateGameDto, Game } from '../types';
 
+function readGame(data: unknown): Game {
+  if (!isGame(data)) {
+    throw new Error('Некорректный формат игры от API');
+  }
+  return data;
+}
 
-export const fetchGames = async (searchQuery = ''): Promise<Game[]> => {
-    const params: { page_size: number; search?: string } = { page_size: 12 };
-    if (searchQuery) {
-        params.search = searchQuery;
-    }
-
-    const response = await apiClient.get('/games', { params });
-
-
-    const data: unknown = response.data;
-
-
-    if (
-        typeof data === 'object' &&
-        data !== null &&
-        'results' in data &&
-        isGameArray(data.results)
-    ) {
-        return data.results;
-    }
-
+export async function fetchGames(search = '', signal?: AbortSignal): Promise<Game[]> {
+  const response = await apiClient.get<unknown>('/catalog/games', {
+    params: { page_size: 12, ...(search ? { search } : {}) },
+    signal,
+  });
+  const data = response.data;
+  if (!isRecord(data) || !isGameArray(data.results)) {
     throw new Error('Некорректный формат данных от API');
-};
+  }
+  return data.results;
+}
 
-export const saveFavoriteToServer = async (gameId: number): Promise<{ success: boolean }> => {
-    const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ gameId, action: 'favorite' })
-    });
+export async function fetchCatalogGame(id: number, signal?: AbortSignal): Promise<Game> {
+  const { data } = await apiClient.get<unknown>(`/catalog/games/${id}`, { signal });
+  return readGame(data);
+}
 
-    if (!response.ok) {
-        throw new Error('Ошибка сохранения');
-    }
+export async function fetchLibrary(signal?: AbortSignal): Promise<Game[]> {
+  const { data } = await apiClient.get<unknown>('/games', { signal });
+  if (!isGameArray(data)) {
+    throw new Error('Некорректный формат списка игр от API');
+  }
+  return data;
+}
 
-    return response.json() as Promise<{ success: boolean }>;
-};
+export async function createLibraryGame(game: CreateGameDto): Promise<Game> {
+  const { data } = await apiClient.post<unknown>('/games', game);
+  return readGame(data);
+}
+
+export async function deleteLibraryGame(id: number): Promise<void> {
+  await apiClient.delete(`/games/${id}`);
+}

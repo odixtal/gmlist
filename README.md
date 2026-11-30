@@ -1,16 +1,69 @@
-# React + Vite
+# gmlist
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Каталог видеоигр из RAWG, локальный вишлист и коллекция «Мои игры». Вишлист хранит ID игр в текущем браузере, а записи коллекции сохраняются через NestJS в SQLite.
 
-Currently, two official plugins are available:
+## Запуск
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Используйте Node.js 22.22.3+ из ветки 22 или Node.js 24.15+ из ветки 24 и npm. Клиент находится в корне репозитория, API — в папке [`gmlist-api/`](gmlist-api/README.md).
 
-## React Compiler
+В первом терминале, начиная из корня репозитория:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+cd gmlist-api
+npm ci
+npm run start:dev
+```
 
-## Expanding the Oxlint configuration
+Во втором терминале, из корня `gmlist`:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm ci
+```
+
+Добавьте ключ RAWG в `.env.local` в каталоге клиента.
+
+```dotenv
+RAWG_API_KEY=your_rawg_api_key
+```
+
+Затем запустите клиент.
+
+```bash
+npm run dev
+```
+
+Откройте адрес из вывода Vite, обычно `http://localhost:5173`. Vite направляет `/api/catalog` в RAWG, а `/api/games` в NestJS на `http://127.0.0.1:3000`. Другой адрес NestJS можно задать переменной `GAMES_API_TARGET`. Если ранее вы использовали `VITE_RAWG_API_KEY`, этот ключ тоже поддерживается. Для страницы «Мои игры» ключ RAWG не нужен.
+
+При публикации собранного клиента настройте прокси для этих двух путей и отдавайте `index.html` для маршрутов React Router. Vite уже настраивает прокси для `npm run dev` и `npm run preview`.
+
+## Лабораторные работы 4–8
+
+| Работа | Реализация в итоговой версии |
+| --- | --- |
+| **4. Компоненты** | Vite и алиас `@/`. Поле поиска, кнопка сброса и результаты зависят от общего состояния. `GameForm` получает типизированный callback сохранения от страницы. Переиспользуемые элементы и хуки вынесены в `src/shared`. |
+| **5. HTTP** | Один экземпляр Axios задаёт параметры соединения и через interceptor логирует метод и путь запроса. Хуки загрузки используются страницами. Интерфейс обрабатывает ожидание, пустой результат, ошибку и повтор. |
+| **6. Состояние** | Zustand хранит ID вишлиста для карточек и счётчика в навигации. Router обрабатывает прямые ссылки, историю и неизвестный адрес. Запросы идут через TanStack Query. Добавление и удаление в «Моих играх» используют mutations и инвалидируют ключ `['library']`. |
+| **7. Типы** | `Game`, `Pick`, `Omit`, `Record`, `ReactNode` и `ComponentProps`. Форма хранит число в виде строки до проверки. Состояния запроса и результата проверки формы разбираются через discriminated unions. Ответы API проходят проверки из `unknown`. |
+| **8. Тесты** | Jest проверяет валидаторы, HTTP-функции, миграцию вишлиста, состояния каталога и повтор сохранения формы. Playwright проверяет поиск и кеш, навигацию, состояния каталога и запись и удаление через настоящий API в SQLite. |
+
+По условию №6 загрузка через `useEffect` и `useState` из №5 заменена на query-хуки. `useState` используется в форме и собственных хуках, например в обобщённом `useLocalStorage<T>`. Хук связывает значение с рендером React и вызывается на верхнем уровне компонента или другого хука. Обычная функция `parseGameDraft` преобразует аргументы и может вызываться, например, внутри обработчика события.
+
+На защите можно открыть Network, поискать игру, перейти в вишлист и вернуться назад. Для свежего запроса с тем же ключом каталог использует кеш до пяти минут. Затем в разделе «Мои игры» создайте и удалите запись и покажите повторный GET списка после успешной мутации. Сценарий загрузки, ответа 503, повтора и пустого результата можно показать через соответствующий тест Playwright. Для демонстрации диагностики TypeScript временно передайте строку в `toggleFavorite`, который принимает числовой ID. `npm run typecheck` покажет ошибку TS2345.
+
+## Проверки
+
+Из корня клиента:
+
+```bash
+npm run typecheck
+npm test -- --runInBand
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Перед Playwright установите зависимости API через `npm ci --prefix gmlist-api` из корня репозитория. Playwright сам запускает Vite на порту 4173 и NestJS на 3301 с чистой SQLite в памяти. Для тестов ответы RAWG подставляются, поэтому ключ не требуется.
+
+## Лабораторная работа 9
+
+Команды запуска API, проверки через curl и сценарии демонстрации HTTP 400 и 500 описаны в [README API](gmlist-api/README.md).
