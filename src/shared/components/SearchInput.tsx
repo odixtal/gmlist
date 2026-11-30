@@ -9,7 +9,8 @@ interface SearchInputProps {
 export function SearchInput({ value, onChange, placeholder }: SearchInputProps) {
     return (
         <input
-            type="text"
+            type="search"
+            aria-label="Поиск игр"
             value={value}
             onChange={onChange}
             placeholder={placeholder}

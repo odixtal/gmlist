@@ -1,22 +1,18 @@
 import type { Game } from '../types';
 
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
 export function isGame(data: unknown): data is Game {
-    if (typeof data !== 'object' || data === null) {
-        return false;
-    }
-
-    const obj = data as Record<string, unknown>;
-
-    return (
-        typeof obj.id === 'number' &&
-        typeof obj.name === 'string' &&
-        (typeof obj.background_image === 'string' || obj.background_image === null) &&
-        typeof obj.rating === 'number' &&
-        typeof obj.released === 'string'
-    );
+  return isRecord(data) &&
+    typeof data.id === 'number' && Number.isInteger(data.id) &&
+    typeof data.name === 'string' &&
+    (typeof data.background_image === 'string' || data.background_image === null) &&
+    typeof data.rating === 'number' && Number.isFinite(data.rating) &&
+    (typeof data.released === 'string' || data.released === null);
 }
 
 export function isGameArray(data: unknown): data is Game[] {
-    return Array.isArray(data) && data.every(isGame);
+  return Array.isArray(data) && data.every(isGame);
 }

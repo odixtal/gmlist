@@ -1,14 +1,14 @@
 import axios from 'axios';
 
 export const apiClient = axios.create({
-    baseURL: 'https://api.rawg.io/api',
-    params: {
-        key: import.meta.env.VITE_RAWG_API_KEY,
-    },
+  baseURL: '/api',
+  headers: { Accept: 'application/json' },
+  timeout: 10000,
 });
 
 apiClient.interceptors.request.use((config) => {
-    const method = config.method?.toUpperCase() || 'UNKNOWN';
-    console.log(`[API Request] ${method} ${config.url}`);
-    return config;
+  const method = config.method?.toUpperCase() ?? 'GET';
+  const address = new URL(apiClient.getUri(config), window.location.origin);
+  console.info(`[HTTP] ${method} ${address.origin}${address.pathname}`);
+  return config;
 });

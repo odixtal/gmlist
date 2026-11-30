@@ -1,16 +1,23 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
 
+const clientUrl = 'http://127.0.0.1:4173';
+const apiUrl = 'http://127.0.0.1:3301';
+
 export default defineConfig({
-    testDir: './e2e',
-    timeout: 60000,
-    use: {
-        baseURL: 'http://localhost:5173',
-        headless: true,
-        viewport: { width: 1440, height: 900 },
+  testDir: './e2e',
+  use: { baseURL: clientUrl },
+  webServer: [
+    {
+      command: 'npm run start',
+      cwd: fileURLToPath(new URL('./gmlist-api/', import.meta.url)),
+      env: { NODE_ENV: 'test', PORT: '3301' },
+      url: `${apiUrl}/games`,
     },
-    webServer: {
-        command: 'npm run dev',
-        url: 'http://localhost:5173',
-        reuseExistingServer: !process.env.CI,
+    {
+      command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',
+      env: { GAMES_API_TARGET: apiUrl },
+      url: clientUrl,
     },
+  ],
 });
