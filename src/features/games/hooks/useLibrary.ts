@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createLibraryGame, deleteLibraryGame, fetchLibrary } from '../api/games';
 
-const libraryKey = ['library'] as const;
+export const libraryKey = ['library'] as const;
 
 export function useLibrary() {
   return useQuery({

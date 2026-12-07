@@ -8,9 +8,10 @@ export function catalogGameOptions(id: number) {
   });
 }
 
-export function useGamesQuery(search: string) {
+export function useGamesQuery(search: string, enabled = true, genre = '') {
   return useQuery({
-    queryKey: ['catalog', 'search', search],
-    queryFn: ({ signal }) => fetchGames(search, signal),
+    enabled,
+    queryKey: ['catalog', 'search', search, genre],
+    queryFn: ({ signal }) => fetchGames(search, signal, genre),
   });
 }

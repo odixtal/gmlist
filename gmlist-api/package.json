@@ -15,7 +15,8 @@
     "start:prod": "node dist/main",
     "lint": "oxlint --type-aware src/",
     "demo:500": "bash scripts/demo-http.sh 500",
-    "demo:400": "bash scripts/demo-http.sh 400"
+    "demo:400": "bash scripts/demo-http.sh 400",
+    "test": "npm run build && node --test test/reviews/service.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
