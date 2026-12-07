@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Game } from './game.entity';
@@ -36,6 +36,22 @@ export class GamesService {
     return this.runQuery('Не удалось обновить игру', () =>
       this.gamesRepository.save(this.gamesRepository.merge(game, data)),
     );
+  }
+
+  async saveReview(id: number, text: unknown, rating?: unknown) {
+    const review = typeof text === 'string' ? text.trim() : '';
+    if (!review || review.length > 2000) {
+      throw new BadRequestException('Введите рецензию длиной от 1 до 2000 символов.');
+    }
+    if (rating !== undefined && (typeof rating !== 'number' || !Number.isFinite(rating) || rating < 0 || rating > 5)) {
+      throw new BadRequestException('Введите оценку от 0 до 5.');
+    }
+    const values = rating === undefined ? { review } : { review, reviewRating: rating as number };
+    const result = await this.runQuery('Не удалось сохранить рецензию', () =>
+      this.gamesRepository.update({ id }, values),
+    );
+    if (!result.affected) throw new NotFoundException(`Игра с ID ${id} не найдена`);
+    return values;
   }
 
   async remove(id: number): Promise<void> {

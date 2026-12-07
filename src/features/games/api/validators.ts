@@ -7,6 +7,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 export function isGame(data: unknown): data is Game {
   return isRecord(data) &&
     typeof data.id === 'number' && Number.isInteger(data.id) &&
+    (data.review == null || typeof data.review === 'string') &&
     typeof data.name === 'string' &&
     (typeof data.background_image === 'string' || data.background_image === null) &&
     typeof data.rating === 'number' && Number.isFinite(data.rating) &&

@@ -9,9 +9,9 @@ function readGame(data: unknown): Game {
   return data;
 }
 
-export async function fetchGames(search = '', signal?: AbortSignal): Promise<Game[]> {
+export async function fetchGames(search = '', signal?: AbortSignal, genre = ''): Promise<Game[]> {
   const response = await apiClient.get<unknown>('/catalog/games', {
-    params: { page_size: 12, ...(search ? { search } : {}) },
+    params: { page_size: 12, ...(search ? { search } : {}), ...(genre ? { genres: genre } : {}) },
     signal,
   });
   const data = response.data;

@@ -11,6 +11,12 @@ export class Game {
   @Column('varchar', { nullable: true })
   background_image: string | null;
 
+  @Column('text', { nullable: true })
+  review: string | null;
+
+  @Column('float', { nullable: true })
+  reviewRating: number | null;
+
   @Column('float', { default: 0 })
   rating: number;
 

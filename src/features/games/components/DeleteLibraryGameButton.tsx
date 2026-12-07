@@ -6,7 +6,7 @@ export function DeleteLibraryGameButton({ gameId }: { gameId: number }) {
   const { mutate, isPending, error } = useDeleteLibraryGame();
 
   return (
-    <div className="favorite-button">
+    <div className="library-delete-action">
       <Button type="button" onClick={() => mutate(gameId)} disabled={isPending}>
         {isPending ? 'Удаление…' : 'Удалить из моих игр'}
       </Button>

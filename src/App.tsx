@@ -1,6 +1,7 @@
 import { NavLink, Outlet, Route, Routes } from 'react-router-dom';
 import { HomePage } from '@/pages/HomePage';
 import { WishlistPage } from '@/pages/WishlistPage';
+import { ReviewPage } from '@/pages/ReviewPage';
 import { LibraryPage } from '@/pages/LibraryPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { useGameStore } from '@/features/games/store/useGameStore';
@@ -31,6 +32,7 @@ export default function App() {
       <Route path="/" element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="library" element={<LibraryPage />} />
+        <Route path="library/:id/review" element={<ReviewPage />} />
         <Route path="wishlist" element={<WishlistPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

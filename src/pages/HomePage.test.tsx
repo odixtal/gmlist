@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -15,7 +16,7 @@ test('показывает загрузку, ошибку, повтор и пу�
   get.mockRejectedValueOnce(new Error('Каталог недоступен'))
     .mockResolvedValueOnce({ data: { results: [] } });
 
-  const view = render(<QueryClientProvider client={client}><HomePage /></QueryClientProvider>);
+  const view = render(<QueryClientProvider client={client}><MemoryRouter><HomePage /></MemoryRouter></QueryClientProvider>);
   try {
     expect(screen.getByRole('status', { name: 'Загрузка игр' })).toBeVisible();
     expect(await screen.findByRole('alert')).toHaveTextContent('Каталог недоступен');

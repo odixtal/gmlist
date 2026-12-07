@@ -69,14 +69,13 @@ test('показывает загрузку, ошибку, повтор и пу�
 test('проверяет форму, сохраняет запись в SQLite и удаляет её', async ({ page }) => {
   await page.goto('/library');
   const title = 'Portal Playwright';
-  const create = page.getByRole('button', { name: 'Сохранить', exact: true });
+  const create = page.getByRole('button', { name: 'Добавить в мои игры', exact: true });
   const card = page.getByRole('article').filter({ hasText: title });
 
-  await create.click();
-  await expect(page.getByText('Укажите рейтинг от 0 до 5.')).toBeVisible();
-
-  await page.getByLabel('Название').fill(title);
-  await page.getByLabel('Рейтинг').fill('4.5');
+  await page.route('**/api/catalog/games?*', route => route.fulfill({
+    json: { results: [{ ...game, name: title }] },
+  }));
+  await page.getByRole('searchbox').fill(title);
 
   let releaseRequest: () => void = () => {};
   const pending = new Promise<void>((resolve) => { releaseRequest = resolve; });
@@ -93,12 +92,12 @@ test('проверяет форму, сохраняет запись в SQLite �
 
   await create.click();
   try {
-    await expect(page.getByRole('button', { name: 'Сохранение…' })).toBeDisabled();
+    await expect(create).toBeDisabled();
   } finally {
     releaseRequest();
   }
   await expect(page.getByRole('alert')).toContainText('503');
-  await expect(page.getByLabel('Название')).toHaveValue(title);
+  await expect(page.getByRole('searchbox')).toHaveValue(title);
 
   const created = page.waitForResponse((response) =>
     response.url().endsWith('/api/games') && response.request().method() === 'POST' && response.status() === 201,

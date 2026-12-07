@@ -34,6 +34,11 @@ export class GamesController {
     return this.gamesService.update(id, updateGameDto);
   }
 
+  @Put(':id/review')
+  saveReview(@Param('id', ParseIntPipe) id: number, @Body('text') text: unknown, @Body('rating') rating: unknown) {
+    return this.gamesService.saveReview(id, text, rating);
+  }
+
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.gamesService.remove(id);
